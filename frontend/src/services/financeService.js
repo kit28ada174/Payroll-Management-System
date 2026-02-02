@@ -26,6 +26,11 @@ const rejectBonus = async (id, reason) => {
     return response.data;
 };
 
+const recommendBonus = async (id) => {
+    const response = await api.put(`/bonuses/${id}/recommend`, {});
+    return response.data;
+};
+
 // --- Reimbursements ---
 const getReimbursements = async (params) => {
     const response = await api.get('/reimbursements', { params });
@@ -54,6 +59,11 @@ const approveReimbursement = async (id) => {
 
 const rejectReimbursement = async (id, reason) => {
     const response = await api.put(`/reimbursements/${id}/reject`, { reason });
+    return response.data;
+};
+
+const recommendReimbursement = async (id) => {
+    const response = await api.put(`/reimbursements/${id}/recommend`, {});
     return response.data;
 };
 
@@ -110,6 +120,8 @@ const financeService = {
     createReimbursement,
     approveReimbursement,
     rejectReimbursement,
+    recommendReimbursement,
+    recommendBonus,
     getLoans,
     getMyLoans,
     applyLoan,

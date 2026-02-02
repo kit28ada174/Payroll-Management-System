@@ -21,13 +21,17 @@ const Sidebar = () => {
         ];
 
         // Attendance Group
-        menu.push({ path: '/attendance', icon: <FaClock />, label: 'Clock In/Out', header: 'Attendance' });
-        menu.push({ path: '/attendance/calendar', icon: <FaCalendarAlt />, label: 'Attendance Log' });
+        if (user?.role !== 'SuperAdmin') {
+            menu.push({ path: '/attendance', icon: <FaClock />, label: 'Clock In/Out', header: 'Attendance' });
+            menu.push({ path: '/attendance/calendar', icon: <FaCalendarAlt />, label: 'Attendance Log' });
+        }
 
         // Leaves Group
-        menu.push({ path: '/leaves', icon: <FaCalendarCheck />, label: 'Apply Leave', header: 'Time Off' });
-        menu.push({ path: '/leaves/balance', icon: <FaWallet />, label: 'Leave Balance' });
-        menu.push({ path: '/leaves/calendar', icon: <FaCalendarAlt />, label: 'Leave Calendar' });
+        if (user?.role !== 'SuperAdmin') {
+            menu.push({ path: '/leaves', icon: <FaCalendarCheck />, label: 'Apply Leave', header: 'Time Off' });
+            menu.push({ path: '/leaves/balance', icon: <FaWallet />, label: 'Leave Balance' });
+            menu.push({ path: '/leaves/calendar', icon: <FaCalendarAlt />, label: 'Leave Calendar' });
+        }
 
         // Announcements
         menu.push({ path: '/announcements', icon: <FaBullhorn />, label: 'Announcements', header: 'Company' });
@@ -39,7 +43,9 @@ const Sidebar = () => {
                 menu.push({ path: '/users', icon: <FaUserTie />, label: 'User Admin', header: 'System' });
             }
             menu.push({ path: '/employees', icon: <FaUsers />, label: 'Employee List', header: 'Management' });
-            menu.push({ path: '/shifts', icon: <FaTools />, label: 'Shift Roster' });
+            if (userRole !== 'superadmin') {
+                menu.push({ path: '/shifts', icon: <FaTools />, label: 'Shift Roster' });
+            }
             menu.push({ path: '/leaves/approval', icon: <FaCheck />, label: 'Leave Approvals' });
             menu.push({ path: '/attendance/report', icon: <FaChartBar />, label: 'Att. Reports' });
             menu.push({ path: '/salary', icon: <FaMoneyBillWave />, label: 'Salary Mgmt' });

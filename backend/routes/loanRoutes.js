@@ -9,7 +9,18 @@ import { sendNotification } from '../services/notificationService.js';
 // @access  Private
 router.post('/apply', protect, async (req, res) => {
     try {
+        console.log('Loan Application Request:', req.body); // DEBUG
+        console.log('User Employee ID:', req.user.employeeId); // DEBUG
+
         const { loanType, principalAmount, interestRate, tenure, reason } = req.body;
+
+        if (!req.user.employeeId) {
+            console.error('Error: Employee ID missing for user', req.user._id); // DEBUG
+            return res.status(400).json({
+                success: false,
+                message: 'Employee profile not found. Please contact HR to create your employee profile.'
+            });
+        }
 
         const loan = await Loan.create({
             employee: req.user.employeeId,
@@ -37,6 +48,7 @@ router.post('/apply', protect, async (req, res) => {
             loan
         });
     } catch (error) {
+        console.error('Loan Create Error:', error); // DEBUG
         res.status(500).json({
             success: false,
             message: error.message
@@ -84,6 +96,12 @@ router.get('/', protect, authorize('Admin', 'HR', 'SuperAdmin'), async (req, res
 // @access  Private
 router.get('/my-loans', protect, async (req, res) => {
     try {
+        if (!req.user.employeeId) {
+            return res.json({
+                success: true,
+                loans: []
+            });
+        }
         const loans = await Loan.getEmployeeLoans(req.user.employeeId);
 
         res.json({
@@ -163,6 +181,18 @@ router.put('/:id/approve', protect, authorize('Admin', 'SuperAdmin'), async (req
                 success: false,
                 message: 'Loan not found'
             });
+        }
+
+        // Limit Check
+        // Admin can approve up to 50,000 amount AND 12 months tenure.
+        // Above strictly requires Super Admin.
+        if (req.user.role === 'Admin') {
+            if (loan.principalAmount > 50000 || loan.tenure > 12) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Admin can only approve loans up to ₹50,000 and 12 months tenure. Please escalate to Super Admin.'
+                });
+            }
         }
 
         // Optional: Enforce HR Verification before Approval

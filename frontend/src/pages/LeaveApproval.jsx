@@ -16,7 +16,7 @@ const LeaveApproval = () => {
     const [rejectionReason, setRejectionReason] = useState('');
 
     useEffect(() => {
-        if (user.role === 'HR' || user.role === 'Admin') {
+        if (['HR', 'Admin', 'SuperAdmin'].includes(user.role)) {
             fetchPendingLeaves();
         }
     }, [user]);
@@ -32,6 +32,19 @@ const LeaveApproval = () => {
             setLoading(false);
         }
     };
+
+    // Filter leaves based on role hierarchy
+    const filteredLeaves = leaves.filter(leave => {
+        const requesterRole = leave.employee?.user?.role;
+
+        if (user.role === 'SuperAdmin') {
+            // Super Admin only approves Admin leaves
+            return requesterRole === 'Admin';
+        } else {
+            // Admins/HR approve everyone EXCEPT Admins
+            return requesterRole !== 'Admin';
+        }
+    });
 
     const handleApprove = async (leave) => {
         setSelectedLeave(leave);
@@ -68,7 +81,7 @@ const LeaveApproval = () => {
         }
     };
 
-    if (user.role !== 'HR' && user.role !== 'Admin') {
+    if (user.role !== 'HR' && user.role !== 'Admin' && user.role !== 'SuperAdmin') {
         return (
             <Container className="mt-4">
                 <Card className="text-center py-5">
@@ -96,7 +109,7 @@ const LeaveApproval = () => {
                             <span className="visually-hidden">Loading...</span>
                         </div>
                     </div>
-                ) : leaves.length === 0 ? (
+                ) : filteredLeaves.length === 0 ? (
                     <Card className="text-center py-5">
                         <Card.Body>
                             <h5 className="text-muted">No Pending Leaves</h5>
@@ -105,7 +118,7 @@ const LeaveApproval = () => {
                     </Card>
                 ) : (
                     <Row>
-                        {leaves.map((leave) => (
+                        {filteredLeaves.map((leave) => (
                             <Col md={12} key={leave._id} className="mb-3">
                                 <Card className="shadow-sm">
                                     <Card.Body>

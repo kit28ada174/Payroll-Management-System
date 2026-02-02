@@ -51,7 +51,7 @@ const LoanManager = () => {
             setShowModal(false);
             fetchLoans();
         } catch (error) {
-            showToast('Failed to apply for loan', 'danger');
+            showToast(error.response?.data?.message || 'Failed to apply for loan', 'danger');
         }
     };
 
@@ -71,7 +71,7 @@ const LoanManager = () => {
             showToast('Loan approved', 'success');
             fetchLoans();
         } catch (error) {
-            showToast('Failed to approve', 'danger');
+            showToast(error.response?.data?.message || 'Failed to approve', 'danger');
         }
     };
 
@@ -174,15 +174,19 @@ const LoanManager = () => {
                                                     {/* HR: Verify */}
                                                     {isHR && loan.status === 'Pending' && loan.verificationStatus !== 'Verified' && (
                                                         <button onClick={() => handleVerify(loan._id)} className="btn btn-sm btn-outline-info" title="Verify">
-                                                            <FaCheck />
+                                                            <FaCheck /> Verify
                                                         </button>
                                                     )}
 
                                                     {/* Admin/SuperAdmin: Approve */}
-                                                    {(isAdmin || isSuperAdmin) && (loan.status === 'Pending' || loan.status === 'Verified') && (
-                                                        <button onClick={() => handleApprove(loan._id)} className="btn btn-sm btn-outline-success" title="Approve">
-                                                            <FaCheck />
-                                                        </button>
+                                                    {((isAdmin || isSuperAdmin) && (loan.status === 'Pending' || loan.status === 'Verified')) && (
+                                                        (isSuperAdmin || (isAdmin && loan.principalAmount <= 50000 && loan.tenure <= 12)) ? (
+                                                            <button onClick={() => handleApprove(loan._id)} className="btn btn-sm btn-outline-success" title="Approve">
+                                                                <FaCheck /> Approve
+                                                            </button>
+                                                        ) : (
+                                                            <span className="badge bg-secondary">Requires Super Admin</span>
+                                                        )
                                                     )}
 
                                                     {/* Admin/SuperAdmin: Disburse */}

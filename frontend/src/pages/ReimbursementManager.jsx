@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { showToast } from '../components/Toast';
 import FileUpload from '../components/FileUpload';
 import { motion } from 'framer-motion';
-import { FaFileInvoiceDollar, FaPlus, FaCheck, FaTimes } from 'react-icons/fa';
+import { FaFileInvoiceDollar, FaPlus, FaCheck, FaTimes, FaThumbsUp } from 'react-icons/fa';
 
 const ReimbursementManager = () => {
     const { user } = useAuth();
@@ -73,9 +73,20 @@ const ReimbursementManager = () => {
             showToast('Approved', 'success');
             fetchClaims();
         } catch (error) {
-            showToast('Failed to approve', 'danger');
+            showToast(error.response?.data?.message || 'Failed to approve', 'danger');
         }
     };
+
+    const handleRecommend = async (id) => {
+        try {
+            await financeService.recommendReimbursement(id);
+            showToast('Recommended', 'success');
+            fetchClaims();
+        } catch (error) {
+            showToast('Failed to recommend', 'danger');
+        }
+    };
+
 
     return (
         <div className="container py-4">
@@ -108,8 +119,10 @@ const ReimbursementManager = () => {
                                         {new Date(claim.billDate).toLocaleDateString()}
                                     </span>
                                 </div>
-                                <span className={`badge ${claim.status === 'Approved' ? 'bg-success' :
-                                    claim.status === 'Pending' ? 'bg-warning' : 'bg-danger'}`}>
+                                <span className={`badge ${claim.status === 'Approved' || claim.status === 'Paid' ? 'bg-success' :
+                                        claim.status === 'Pending' ? 'bg-warning' :
+                                            claim.status === 'Recommended' ? 'bg-info' : 'bg-danger'
+                                    }`}>
                                     {claim.status}
                                 </span>
                             </div>
@@ -124,17 +137,49 @@ const ReimbursementManager = () => {
                                 )}
                             </div>
 
-                            {isAdmin && claim.status === 'Pending' && (
+                            {isAdmin && (
                                 <div className="d-flex gap-2">
-                                    <button
-                                        onClick={() => handleApprove(claim._id)}
-                                        className="btn btn-sm btn-success flex-grow-1 d-flex align-items-center justify-content-center gap-1"
-                                    >
-                                        <FaCheck /> Approve
-                                    </button>
-                                    <button className="btn btn-sm btn-danger flex-grow-1 d-flex align-items-center justify-content-center gap-1">
-                                        <FaTimes /> Reject
-                                    </button>
+                                    {/* Recommend Button for HR */}
+                                    {userRole === 'hr' && claim.status === 'Pending' && (
+                                        <button
+                                            onClick={() => handleRecommend(claim._id)}
+                                            className="btn btn-sm btn-info text-white flex-grow-1 d-flex align-items-center justify-content-center gap-1"
+                                        >
+                                            <FaThumbsUp /> Recommend
+                                        </button>
+                                    )}
+
+                                    {/* Approve Button */}
+                                    {claim.status !== 'Approved' && claim.status !== 'Paid' && claim.status !== 'Rejected' && (
+                                        (userRole === 'superadmin' ||
+                                            (userRole === 'admin' && claim.amount <= 10000) ||
+                                            (userRole === 'admin' && claim.status === 'Recommended' && claim.amount <= 10000)) ? (
+                                            // HR cannot approve, they recommend. If they see this block it means they are not HR or status not pending, wait.
+                                            // Correction: HR should ONLY see Recommend if pending. They technically have approve permission in backend but logically we want recommend.
+                                            // If user is Admin/SuperAdmin, show Approve.
+                                            userRole !== 'hr' && (
+                                                <button
+                                                    onClick={() => handleApprove(claim._id)}
+                                                    className="btn btn-sm btn-success flex-grow-1 d-flex align-items-center justify-content-center gap-1"
+                                                >
+                                                    <FaCheck /> Approve
+                                                </button>
+                                            )
+                                        ) : (
+                                            userRole === 'admin' && claim.amount > 10000 ? (
+                                                <span className="badge bg-secondary flex-grow-1 d-flex align-items-center justify-content-center">
+                                                    Requires Super Admin
+                                                </span>
+                                            ) : null
+                                        )
+                                    )}
+
+                                    {/* Reject Button (All Admins can reject) */}
+                                    {claim.status !== 'Rejected' && claim.status !== 'Paid' && claim.status !== 'Approved' && (
+                                        <button className="btn btn-sm btn-danger flex-grow-1 d-flex align-items-center justify-content-center gap-1">
+                                            <FaTimes /> Reject
+                                        </button>
+                                    )}
                                 </div>
                             )}
                         </motion.div>

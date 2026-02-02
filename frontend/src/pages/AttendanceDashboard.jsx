@@ -28,6 +28,10 @@ const AttendanceDashboard = () => {
     useEffect(() => {
         if (isAdminView) {
             fetchAdminData();
+            // Fetch personal attendance status for Admin/HR so they can clock in
+            if (user?.role !== 'SuperAdmin') {
+                fetchTodayStatus();
+            }
         } else {
             fetchEmployeeData();
         }
@@ -107,7 +111,7 @@ const AttendanceDashboard = () => {
     };
 
     const handleClockIn = async () => {
-        if (isAdminView) return; // Safety check
+        if (user?.role === 'SuperAdmin') return; // Only SuperAdmin is restricted
         setClockingIn(true);
         try {
             let clockInData = {};
@@ -131,7 +135,7 @@ const AttendanceDashboard = () => {
     };
 
     const handleClockOut = async () => {
-        if (isAdminView) return;
+        if (user?.role === 'SuperAdmin') return;
         setClockingOut(true);
         try {
             let clockOutData = {};
@@ -247,8 +251,8 @@ const AttendanceDashboard = () => {
                     </Row>
                 )}
 
-                {/* EMPLOYEE VIEW: Clock In/Out Actions */}
-                {!isAdminView && (
+                {/* CLOCK IN/OUT ACTIONS (For Employees, Admins, HR - hidden only for SuperAdmin) */}
+                {user?.role !== 'SuperAdmin' && (
                     <Row className="mb-4">
                         <Col md={12}>
                             <Card className="shadow-sm border-0 uiverse-card">

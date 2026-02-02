@@ -80,7 +80,7 @@ router.post('/', protect, uploadDocument.array('attachments', 5), async (req, re
 // @route   GET /api/reimbursements
 // @desc    Get all reimbursements
 // @access  Private (Admin/HR)
-router.get('/', protect, authorize('Admin', 'HR'), async (req, res) => {
+router.get('/', protect, authorize('Admin', 'HR', 'SuperAdmin'), async (req, res) => {
     try {
         const { status, reimbursementType, page = 1, limit = 20 } = req.query;
 
@@ -135,7 +135,7 @@ router.get('/my-claims', protect, async (req, res) => {
 // @route   GET /api/reimbursements/pending
 // @desc    Get pending reimbursements
 // @access  Private (Admin/HR)
-router.get('/pending', protect, authorize('Admin', 'HR'), async (req, res) => {
+router.get('/pending', protect, authorize('Admin', 'HR', 'SuperAdmin'), async (req, res) => {
     try {
         const reimbursements = await Reimbursement.getPendingReimbursements();
 
@@ -151,10 +151,10 @@ router.get('/pending', protect, authorize('Admin', 'HR'), async (req, res) => {
     }
 });
 
-// @route   PUT /api/reimbursements/:id/approve
-// @desc    Approve reimbursement
-// @access  Private (Admin/HR)
-router.put('/:id/approve', protect, authorize('Admin', 'HR'), async (req, res) => {
+// @route   PUT /api/reimbursements/:id/recommend
+// @desc    Recommend reimbursement (HR)
+// @access  Private (HR)
+router.put('/:id/recommend', protect, authorize('HR', 'SuperAdmin'), async (req, res) => {
     try {
         const reimbursement = await Reimbursement.findById(req.params.id);
 
@@ -162,6 +162,65 @@ router.put('/:id/approve', protect, authorize('Admin', 'HR'), async (req, res) =
             return res.status(404).json({
                 success: false,
                 message: 'Reimbursement not found'
+            });
+        }
+
+        if (reimbursement.status !== 'Pending') {
+            return res.status(400).json({
+                success: false,
+                message: 'Reimbursement is not pending'
+            });
+        }
+
+        reimbursement.status = 'Recommended';
+        reimbursement.recommendedBy = req.user._id;
+        reimbursement.recommendationDate = new Date();
+        await reimbursement.save();
+
+        await reimbursement.populate('employee', 'firstName lastName email');
+
+        await sendNotification(
+            null,
+            'Reimbursement Recommended',
+            `HR has recommended a reimbursement claim of ₹${reimbursement.amount} for ${reimbursement.employee.firstName}`,
+            'Reimbursement',
+            'High',
+            null,
+            ['Admin', 'SuperAdmin']
+        );
+
+        res.json({
+            success: true,
+            reimbursement
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+});
+
+// @route   PUT /api/reimbursements/:id/approve
+// @desc    Approve reimbursement
+// @access  Private (Admin/HR/SuperAdmin)
+router.put('/:id/approve', protect, authorize('Admin', 'SuperAdmin'), async (req, res) => {
+    try {
+        const reimbursement = await Reimbursement.findById(req.params.id);
+
+        if (!reimbursement) {
+            return res.status(404).json({
+                success: false,
+                message: 'Reimbursement not found'
+            });
+        }
+
+        // Limit Check
+        // Admin can approve up to 10,000. Above that requires Super Admin.
+        if (req.user.role === 'Admin' && reimbursement.amount > 10000) {
+            return res.status(403).json({
+                success: false,
+                message: 'Admin can only approve reimbursements up to ₹10,000. Please escalate to Super Admin.'
             });
         }
 
@@ -191,7 +250,7 @@ router.put('/:id/approve', protect, authorize('Admin', 'HR'), async (req, res) =
 // @route   PUT /api/reimbursements/:id/reject
 // @desc    Reject reimbursement
 // @access  Private (Admin/HR)
-router.put('/:id/reject', protect, authorize('Admin', 'HR'), async (req, res) => {
+router.put('/:id/reject', protect, authorize('Admin', 'HR', 'SuperAdmin'), async (req, res) => {
     try {
         const { reason } = req.body;
 

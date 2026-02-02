@@ -169,10 +169,10 @@ router.put('/:id/approve',
                 return res.status(400).json({ message: 'Leave has already been processed' });
             }
 
-            // Super Admin Approval Logic (Optional: Enforce SuperAdmin for Admin leaves)
-            // if (leave.employee.user.role === 'Admin' && req.user.role !== 'SuperAdmin') {
-            //     return res.status(403).json({ message: 'Only Super Admin can approve Admin leaves' });
-            // }
+            // Super Admin Approval Logic (Enforce SuperAdmin for Admin leaves)
+            if (leave.employee.user.role === 'Admin' && req.user.role !== 'SuperAdmin') {
+                return res.status(403).json({ message: 'Only Super Admin can approve Admin leaves' });
+            }
 
             // Update leave balance
             if (leave.leaveType !== 'Unpaid') {
@@ -251,13 +251,21 @@ router.put('/:id/reject',
             const { id } = req.params;
             const { rejectedReason } = req.body;
 
-            const leave = await Leave.findById(id);
+            const leave = await Leave.findById(id).populate({
+                path: 'employee',
+                populate: { path: 'user', select: 'role' }
+            });
             if (!leave) {
                 return res.status(404).json({ message: 'Leave application not found' });
             }
 
             if (leave.status !== 'Pending') {
                 return res.status(400).json({ message: 'Leave has already been processed' });
+            }
+
+            // Super Admin Rejection Logic (Enforce SuperAdmin for Admin leaves)
+            if (leave.employee.user.role === 'Admin' && req.user.role !== 'SuperAdmin') {
+                return res.status(403).json({ message: 'Only Super Admin can reject Admin leaves' });
             }
 
             leave.status = 'Rejected';

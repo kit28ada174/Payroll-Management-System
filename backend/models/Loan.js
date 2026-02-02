@@ -31,15 +31,15 @@ const loanSchema = new mongoose.Schema({
     },
     emiAmount: {
         type: Number,
-        required: true
+        default: 0
     },
     totalAmount: {
         type: Number,
-        required: true
+        default: 0
     },
     outstandingAmount: {
         type: Number,
-        required: true
+        default: 0
     },
 
     applicationDate: {

@@ -24,8 +24,9 @@ export const protect = async (req, res, next) => {
             return res.status(401).json({ message: 'User not found or inactive' });
         }
 
-        // Attach employeeId if role is Employee
-        if (req.user.role === 'Employee' || req.user.role === 'HR' || req.user.role === 'Admin') {
+        // Attach employeeId if role is Employee, HR, Admin, or SuperAdmin
+        const role = req.user.role ? req.user.role.toLowerCase() : '';
+        if (['employee', 'hr', 'admin', 'superadmin'].includes(role)) {
             const employee = await Employee.findOne({ user: req.user._id });
             if (employee) {
                 req.user.employeeId = employee._id;

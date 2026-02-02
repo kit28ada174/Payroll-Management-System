@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Table, Button, Modal, Form, Badge } from 'react-bootstrap';
-import { FaPlus, FaCheck, FaMoneyBillWave } from 'react-icons/fa';
+import { FaPlus, FaCheck, FaMoneyBillWave, FaThumbsUp } from 'react-icons/fa';
 import financeService from '../services/financeService';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-toastify';
@@ -64,6 +64,16 @@ const BonusDashboard = () => {
         }
     };
 
+    const handleRecommend = async (id) => {
+        try {
+            await financeService.recommendBonus(id);
+            toast.success('Bonus recommended');
+            fetchBonuses();
+        } catch (error) {
+            toast.error('Failed to recommend');
+        }
+    };
+
     return (
         <Container fluid className="p-4">
             <div className="d-flex justify-content-between align-items-center mb-4">
@@ -121,13 +131,45 @@ const BonusDashboard = () => {
                                                 {isAdmin && (
                                                     <td>
                                                         {bonus.status === 'Pending' && (
-                                                            <Button
-                                                                size="sm"
-                                                                variant="outline-success"
-                                                                onClick={() => handleApprove(bonus._id)}
-                                                            >
-                                                                <FaCheck className="me-1" /> Approve
-                                                            </Button>
+                                                            <>
+                                                                {userRole === 'hr' && (
+                                                                    <Button
+                                                                        size="sm"
+                                                                        variant="outline-info"
+                                                                        className="me-2"
+                                                                        onClick={() => handleRecommend(bonus._id)}
+                                                                    >
+                                                                        <FaThumbsUp className="me-1" /> Recommend
+                                                                    </Button>
+                                                                )}
+
+                                                                {userRole !== 'hr' && (
+                                                                    ((userRole === 'admin' && bonus.amount <= 20000) || userRole === 'superadmin') ? (
+                                                                        <Button
+                                                                            size="sm"
+                                                                            variant="outline-success"
+                                                                            onClick={() => handleApprove(bonus._id)}
+                                                                        >
+                                                                            <FaCheck className="me-1" /> Approve
+                                                                        </Button>
+                                                                    ) : (
+                                                                        <Badge bg="secondary">Requires Super Admin</Badge>
+                                                                    )
+                                                                )}
+                                                            </>
+                                                        )}
+                                                        {bonus.status === 'Recommended' && userRole !== 'hr' && (
+                                                            ((userRole === 'admin' && bonus.amount <= 20000) || userRole === 'superadmin') ? (
+                                                                <Button
+                                                                    size="sm"
+                                                                    variant="outline-success"
+                                                                    onClick={() => handleApprove(bonus._id)}
+                                                                >
+                                                                    <FaCheck className="me-1" /> Approve
+                                                                </Button>
+                                                            ) : (
+                                                                <Badge bg="secondary">Requires Super Admin</Badge>
+                                                            )
                                                         )}
                                                     </td>
                                                 )}

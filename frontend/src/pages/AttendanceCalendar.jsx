@@ -17,7 +17,7 @@ const AttendanceCalendar = () => {
     const { user } = useAuth();
 
     useEffect(() => {
-        if (user && (user.role === 'Employee' || user.role === 'SuperAdmin')) {
+        if (user && user.role === 'Employee') {
             fetchAttendance();
         } else {
             setLoading(false);
@@ -36,7 +36,7 @@ const AttendanceCalendar = () => {
         }
     };
 
-    if (user?.role === 'Admin' || user?.role === 'HR') {
+    if (user?.role === 'Admin' || user?.role === 'HR' || user?.role === 'SuperAdmin') {
         return (
             <Container className="mt-4">
                 <h2 className="mb-4">
@@ -167,27 +167,27 @@ const AttendanceCalendar = () => {
                         </Card.Header>
                         <Card.Body>
                             <div className="mb-2">
-                                <Badge bg="success" className="me-2">■</Badge>
+                                <span className="badge attendance-present me-2">■</span>
                                 <small>Present</small>
                             </div>
                             <div className="mb-2">
-                                <Badge bg="danger" className="me-2">■</Badge>
+                                <span className="badge attendance-absent me-2">■</span>
                                 <small>Absent</small>
                             </div>
                             <div className="mb-2">
-                                <Badge bg="warning" className="me-2">■</Badge>
+                                <span className="badge attendance-late me-2">■</span>
                                 <small>Late</small>
                             </div>
                             <div className="mb-2">
-                                <Badge bg="info" className="me-2">■</Badge>
+                                <span className="badge attendance-halfday me-2">■</span>
                                 <small>Half Day</small>
                             </div>
                             <div className="mb-2">
-                                <Badge bg="secondary" className="me-2">■</Badge>
+                                <span className="badge attendance-leave me-2">■</span>
                                 <small>On Leave</small>
                             </div>
                             <div className="mb-2">
-                                <Badge bg="primary" className="me-2">■</Badge>
+                                <span className="badge attendance-holiday me-2">■</span>
                                 <small>Holiday</small>
                             </div>
                         </Card.Body>
@@ -200,7 +200,18 @@ const AttendanceCalendar = () => {
                             </Card.Header>
                             <Card.Body>
                                 <p><strong>Date:</strong> {new Date(selectedDate.date).toLocaleDateString()}</p>
-                                <p><strong>Status:</strong> <Badge bg="success">{selectedDate.status}</Badge></p>
+                                <p>
+                                    <strong>Status:</strong>{' '}
+                                    <span className={`badge ${selectedDate.status === 'Present' ? 'attendance-present' :
+                                            selectedDate.status === 'Absent' ? 'attendance-absent' :
+                                                selectedDate.status === 'Late' ? 'attendance-late' :
+                                                    selectedDate.status === 'Half Day' ? 'attendance-halfday' :
+                                                        selectedDate.status === 'On Leave' ? 'attendance-leave' :
+                                                            selectedDate.status === 'Holiday' ? 'attendance-holiday' : 'bg-secondary'
+                                        }`}>
+                                        {selectedDate.status}
+                                    </span>
+                                </p>
                                 {selectedDate.clockIn?.time && (
                                     <p><strong>Clock In:</strong> {new Date(selectedDate.clockIn.time).toLocaleTimeString()}</p>
                                 )}

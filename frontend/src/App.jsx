@@ -8,6 +8,7 @@ import Sidebar from './components/Sidebar';
 import Toast from './components/Toast';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
 import AdminDashboard from './pages/AdminDashboard';
 import HRDashboard from './pages/HRDashboard';
 import EmployeeDashboard from './pages/EmployeeDashboard';
@@ -61,6 +62,7 @@ const App = () => {
                     <Routes>
                         <Route path="/login" element={<Login />} />
                         <Route path="/register" element={<Register />} />
+                        <Route path="/forgot-password" element={<ForgotPassword />} />
                         <Route
                             path="/dashboard"
                             element={
@@ -182,7 +184,7 @@ const App = () => {
                         <Route
                             path="/shifts"
                             element={
-                                <ProtectedRoute allowedRoles={['Admin', 'HR', 'SuperAdmin']}>
+                                <ProtectedRoute allowedRoles={['Admin', 'HR']}>
                                     <MainLayout>
                                         <ShiftManagement />
                                     </MainLayout>

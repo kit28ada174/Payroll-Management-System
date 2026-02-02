@@ -137,34 +137,41 @@ const EmployeeDashboard = () => {
             {/* Attendance Action Card */}
             <Row className="mb-4">
                 <Col md={12}>
-                    <Card className="shadow-sm border-0 bg-white">
+                    <Card className="shadow-sm border-0">
                         <Card.Body className="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                            <div className="d-flex align-items-center">
-                                <div className="p-3 rounded-circle bg-light me-3">
-                                    <FaClock size={24} className="text-primary" />
-                                </div>
-                                <div>
-                                    <h5 className="mb-1 fw-bold">Today's Attendance</h5>
-                                    <div className="d-flex gap-3 text-muted small">
-                                        <span>In: {todayStatus?.attendance?.clockIn?.time ? new Date(todayStatus.attendance.clockIn.time).toLocaleTimeString() : '--:--'}</span>
-                                        <span>Out: {todayStatus?.attendance?.clockOut?.time ? new Date(todayStatus.attendance.clockOut.time).toLocaleTimeString() : '--:--'}</span>
-                                        <Badge bg={todayStatus?.attendance?.status === 'Present' ? 'success' : 'warning'}>{todayStatus?.attendance?.status || 'Not Marked'}</Badge>
+                            {/* Hide Attendance controls for SuperAdmin */}
+                            {user?.role !== 'SuperAdmin' ? (
+                                <>
+                                    <div className="d-flex align-items-center">
+                                        <div className="p-3 rounded-circle bg-light me-3">
+                                            <FaClock size={24} className="text-primary" />
+                                        </div>
+                                        <div>
+                                            <h5 className="mb-1 fw-bold">Today's Attendance</h5>
+                                            <div className="d-flex gap-3 text-muted small">
+                                                <span>In: {todayStatus?.attendance?.clockIn?.time ? new Date(todayStatus.attendance.clockIn.time).toLocaleTimeString() : '--:--'}</span>
+                                                <span>Out: {todayStatus?.attendance?.clockOut?.time ? new Date(todayStatus.attendance.clockOut.time).toLocaleTimeString() : '--:--'}</span>
+                                                <Badge bg={todayStatus?.attendance?.status === 'Present' ? 'success' : 'warning'}>{todayStatus?.attendance?.status || 'Not Marked'}</Badge>
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
-                            </div>
-                            <div>
-                                {!todayStatus?.isClockedIn ? (
-                                    <Button variant="success" size="lg" onClick={handleClockIn} disabled={clockingIn} className="px-4">
-                                        {clockingIn ? <Spinner animation="border" size="sm" /> : <><FaSignInAlt className="me-2" />Clock In</>}
-                                    </Button>
-                                ) : !todayStatus?.isClockedOut ? (
-                                    <Button variant="danger" size="lg" onClick={handleClockOut} disabled={clockingOut} className="px-4">
-                                        {clockingOut ? <Spinner animation="border" size="sm" /> : <><FaSignOutAlt className="me-2" />Clock Out</>}
-                                    </Button>
-                                ) : (
-                                    <Alert variant="info" className="mb-0 d-inline-block py-2 px-3"><FaClock className="me-2" />Shift Completed</Alert>
-                                )}
-                            </div>
+                                    <div>
+                                        {!todayStatus?.isClockedIn ? (
+                                            <Button variant="success" size="lg" onClick={handleClockIn} disabled={clockingIn} className="px-4">
+                                                {clockingIn ? <Spinner animation="border" size="sm" /> : <><FaSignInAlt className="me-2" />Clock In</>}
+                                            </Button>
+                                        ) : !todayStatus?.isClockedOut ? (
+                                            <Button variant="danger" size="lg" onClick={handleClockOut} disabled={clockingOut} className="px-4">
+                                                {clockingOut ? <Spinner animation="border" size="sm" /> : <><FaSignOutAlt className="me-2" />Clock Out</>}
+                                            </Button>
+                                        ) : (
+                                            <Alert variant="info" className="mb-0 d-inline-block py-2 px-3"><FaClock className="me-2" />Shift Completed</Alert>
+                                        )}
+                                    </div>
+                                </>
+                            ) : (
+                                <Alert variant="info" className="m-0 w-100">Attendance tracking is not required for Super Admins.</Alert>
+                            )}
                         </Card.Body>
                     </Card>
                 </Col>

@@ -41,11 +41,21 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  overscroll-behavior-x: none;
+  /* strict no-swipe */
+  touch-action: pan-y;
+  /* disable horizontal touch gestures */
+}
+
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background-color: var(--bg-light);
   color: var(--text-light);
   transition: background-color var(--transition-normal), color var(--transition-normal);
+  overscroll-behavior: none;
+  /* Prevent swipe navigation */
 }
 
 body.dark-mode {
@@ -283,7 +293,35 @@ body.dark-mode .skeleton {
   min-width: 300px;
   border-radius: 8px;
   box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg);
   animation: slideInRight 0.3s ease-out;
+}
+
+body.dark-mode .toast {
+  background-color: var(--card-dark);
+  color: var(--text-dark);
+  border-color: var(--border-dark);
+}
+
+body.dark-mode .toast-header {
+  background-color: rgba(30, 41, 59, 0.9);
+  color: var(--text-dark);
+  border-bottom-color: var(--border-dark);
+}
+
+body.dark-mode .toast-body {
+  color: var(--text-dark);
+}
+
+/* Fix bg-light in dark mode */
+body.dark-mode .bg-light {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  color: var(--text-dark) !important;
+}
+
+/* Fix text-muted in dark mode to be visible */
+body.dark-mode .text-muted {
+  color: #94a3b8 !important;
 }
 
 @keyframes slideInRight {
@@ -332,9 +370,10 @@ body.dark-mode .table tbody tr:hover {
 
 body.dark-mode .form-control,
 body.dark-mode .form-select {
-  background-color: var(--card-dark);
-  border-color: var(--border-dark);
-  color: var(--text-dark);
+  background-color: #0f172a !important;
+  /* Darker than card for contrast */
+  border: 1px solid var(--border-dark) !important;
+  color: var(--text-dark) !important;
 }
 
 .form-control:focus,
@@ -397,6 +436,20 @@ body.dark-mode label {
 body.dark-mode .modal-content {
   background-color: var(--card-dark);
   color: var(--text-dark);
+}
+
+/* Force Demo Credentials to be visible in Dark Mode */
+body.dark-mode .demo-credentials-box {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+body.dark-mode .demo-credentials-box,
+body.dark-mode .demo-credentials-box p,
+body.dark-mode .demo-credentials-box strong,
+body.dark-mode .demo-credentials-box span,
+body.dark-mode .demo-credentials-box div {
+  color: #ffffff !important;
 }
 
 body.dark-mode .modal-header {
@@ -616,6 +669,34 @@ body.dark-mode .alert {
   border-color: var(--border-dark);
 }
 
+body.dark-mode .alert-danger {
+  background-color: rgba(220, 38, 38, 0.2);
+  color: #fca5a5;
+  /* Light Red */
+  border-color: rgba(220, 38, 38, 0.3);
+}
+
+body.dark-mode .alert-success {
+  background-color: rgba(5, 150, 105, 0.2);
+  color: #6ee7b7;
+  /* Light Green */
+  border-color: rgba(5, 150, 105, 0.3);
+}
+
+body.dark-mode .alert-info {
+  background-color: rgba(37, 99, 235, 0.2);
+  color: #93c5fd;
+  /* Light Blue */
+  border-color: rgba(37, 99, 235, 0.3);
+}
+
+body.dark-mode .alert-warning {
+  background-color: rgba(217, 119, 6, 0.2);
+  color: #fdba74;
+  /* Light Orange */
+  border-color: rgba(217, 119, 6, 0.3);
+}
+
 /* Payslip Card - Premium Glass Style */
 .payslip-card {
   background: var(--card-light);
@@ -687,38 +768,145 @@ body.dark-mode .form-control {
 }
 
 /* Attendance Calendar Styles */
+
+
+
+.attendance-calendar-container .react-calendar {
+  width: 100%;
+  border: none;
+  font-family: inherit;
+  background-color: transparent;
+}
+
+/* Dark Mode Calendar Support - strict overrides */
+body.dark-mode .react-calendar {
+  background-color: var(--card-dark);
+  color: var(--text-dark);
+}
+
+body.dark-mode .react-calendar__navigation button {
+  color: var(--text-dark) !important;
+}
+
+body.dark-mode .react-calendar__navigation button:enabled:hover,
+body.dark-mode .react-calendar__navigation button:enabled:focus {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Force all calendar tiles to have visible text in dark mode */
+body.dark-mode .react-calendar__tile {
+  color: var(--text-dark) !important;
+}
+
+body.dark-mode .react-calendar__tile:enabled:hover,
+body.dark-mode .react-calendar__tile:enabled:focus {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--primary-light) !important;
+}
+
+/* Specific fix for "Now" tile in dark mode */
+body.dark-mode .react-calendar__tile--now {
+  background: rgba(245, 158, 11, 0.2) !important;
+  color: #fbbf24 !important;
+}
+
+body.dark-mode .react-calendar__tile--now:enabled:hover,
+body.dark-mode .react-calendar__tile--now:enabled:focus {
+  background: rgba(245, 158, 11, 0.3) !important;
+}
+
+/* Weekend dates visibility */
+body.dark-mode .react-calendar__month-view__days__day--weekend {
+  color: #ef4444 !important;
+  /* Red for weekends */
+}
+
+/* Neighboring month dates */
+body.dark-mode .react-calendar__month-view__days__day--neighboringMonth {
+  color: #64748b !important;
+}
+
+/* Ensure numbers inside colored stats are white/readable */
+body.dark-mode .attendance-present,
+body.dark-mode .attendance-absent,
+body.dark-mode .attendance-late,
+body.dark-mode .attendance-halfday,
+body.dark-mode .attendance-leave,
+body.dark-mode .attendance-holiday {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  /* Text shadow to pop against any background */
+}
+
+/* Attendance Status - Light Mode (Keep text dark for visibility on pastel) */
 .attendance-present {
   background-color: #d4edda !important;
+  color: #155724 !important;
 }
 
 .attendance-absent {
   background-color: #f8d7da !important;
+  color: #721c24 !important;
 }
 
 .attendance-late {
   background-color: #fff3cd !important;
+  color: #856404 !important;
 }
 
 .attendance-halfday {
   background-color: #d1ecf1 !important;
+  color: #0c5460 !important;
 }
 
 .attendance-leave {
   background-color: #e2e3e5 !important;
+  color: #383d41 !important;
 }
 
 .attendance-holiday {
   background-color: #cce5ff !important;
+  color: #004085 !important;
+}
+
+/* Attendance Status - Dark Mode (Darker backgrounds, Light text) */
+body.dark-mode .attendance-present {
+  background-color: #064e3b !important;
+  color: #ecfdf5 !important;
+}
+
+body.dark-mode .attendance-absent {
+  background-color: #7f1d1d !important;
+  color: #fef2f2 !important;
+}
+
+body.dark-mode .attendance-late {
+  background-color: #78350f !important;
+  color: #fffbeb !important;
+}
+
+body.dark-mode .attendance-halfday {
+  background-color: #164e63 !important;
+  color: #ecfeff !important;
+}
+
+body.dark-mode .attendance-leave {
+  background-color: #374151 !important;
+  color: #f9fafb !important;
+}
+
+body.dark-mode .attendance-holiday {
+  background-color: #1e3a8a !important;
+  color: #eff6ff !important;
 }
 
 .attendance-hours {
   font-size: 0.7rem;
   color: #666;
   text-align: center;
+  margin-top: 2px;
 }
 
-.attendance-calendar-container .react-calendar {
-  width: 100%;
-  border: none;
-  font-family: inherit;
+body.dark-mode .attendance-hours {
+  color: rgba(255, 255, 255, 0.8);
 }

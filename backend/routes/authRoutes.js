@@ -116,7 +116,7 @@ router.post('/register', protect, async (req, res) => {
 // @access  Public
 router.post('/register-public', validate(publicRegisterValidation), async (req, res) => {
     try {
-        const { email, password, firstName, lastName, phone, dateOfBirth, gender, department, designation, address, bankDetails, college, branch, division, prn, branchDivision } = req.body;
+        const { email, password, firstName, lastName, phone, dateOfBirth, gender, department, designation, address, bankDetails, college, branch, division, prn, branchDivision, securityQuestion, securityAnswer } = req.body;
 
         // Check if user already exists
         const userExists = await User.findOne({ email });
@@ -128,7 +128,9 @@ router.post('/register-public', validate(publicRegisterValidation), async (req, 
         const user = await User.create({
             email,
             password,
-            role: 'Employee'
+            role: 'Employee',
+            securityQuestion,
+            securityAnswer
         });
 
         // Generate employee ID
@@ -299,6 +301,66 @@ router.put('/change-password', protect, async (req, res) => {
         });
 
         res.json({ message: 'Password changed successfully' });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+});
+
+// @route   POST /api/auth/forgot-password
+// @desc    Get security question for password reset
+// @access  Public
+router.post('/forgot-password', async (req, res) => {
+    try {
+        const { email } = req.body;
+        const user = await User.findOne({ email });
+
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        if (!user.securityQuestion) {
+            return res.status(400).json({ message: 'No security question set for this account. Please contact Admin.' });
+        }
+
+        res.json({ securityQuestion: user.securityQuestion });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+});
+
+// @route   POST /api/auth/reset-password-security
+// @desc    Reset password using security question
+// @access  Public
+router.post('/reset-password-security', async (req, res) => {
+    try {
+        const { email, securityAnswer, newPassword } = req.body;
+
+        // Find user and explicitly select securityAnswer (hidden by default)
+        const user = await User.findOne({ email }).select('+securityAnswer');
+
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        const isMatch = await user.compareSecurityAnswer(securityAnswer);
+        if (!isMatch) {
+            return res.status(400).json({ message: 'Incorrect security answer' });
+        }
+
+        // Update password (hashing handled by pre-save)
+        user.password = newPassword;
+        await user.save();
+
+        // Create audit log
+        await AuditLog.create({
+            action: 'UPDATE',
+            entity: 'User',
+            entityId: user._id,
+            performedBy: user._id, // Self-reset
+            description: 'Password reset via security question'
+        });
+
+        res.json({ message: 'Password reset successful. Please login.' });
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

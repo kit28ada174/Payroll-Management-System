@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Form, Button, Alert } from 'react-bootstrap';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -13,6 +13,8 @@ const Register = () => {
         email: '',
         password: '',
         confirmPassword: '',
+        securityQuestion: "What is your mother's maiden name?",
+        securityAnswer: '',
         // Basic Employee details
         firstName: '',
         lastName: '',
@@ -65,7 +67,14 @@ const Register = () => {
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
 
-    const { register } = useAuth();
+    const { register, user } = useAuth();
+
+    // Redirect if already logged in (or after successful registration)
+    useEffect(() => {
+        if (user) {
+            navigate('/dashboard');
+        }
+    }, [user, navigate]);
 
     const handleChange = (e) => {
         setFormData({
@@ -92,8 +101,11 @@ const Register = () => {
 
         try {
             const payload = {
+                // ... (abbrev) ...
                 email: formData.email,
                 password: formData.password,
+                securityQuestion: formData.securityQuestion,
+                securityAnswer: formData.securityAnswer,
                 firstName: formData.firstName,
                 lastName: formData.lastName,
                 phone: formData.phone,
@@ -143,7 +155,7 @@ const Register = () => {
 
             if (result.success) {
                 showToast('Registration successful! Welcome aboard.', 'success');
-                navigate('/dashboard');
+                // navigate('/dashboard'); // Handled by useEffect
             } else {
                 setError(result.message);
             }
@@ -205,6 +217,25 @@ const Register = () => {
                                                             <FaLock className="position-absolute top-50 translate-middle-y ms-3 text-muted" />
                                                             <Form.Control type="password" name="confirmPassword" placeholder="Repeat password" value={formData.confirmPassword} onChange={handleChange} required className="ps-5" />
                                                         </div>
+                                                    </Form.Group>
+                                                </Col>
+                                            </Row>
+                                            <Row>
+                                                <Col md={6}>
+                                                    <Form.Group className="mb-3">
+                                                        <Form.Label>Security Question *</Form.Label>
+                                                        <Form.Select name="securityQuestion" value={formData.securityQuestion} onChange={handleChange}>
+                                                            <option>What is your mother's maiden name?</option>
+                                                            <option>What was your first pet's name?</option>
+                                                            <option>What city were you born in?</option>
+                                                            <option>What is your favorite food?</option>
+                                                        </Form.Select>
+                                                    </Form.Group>
+                                                </Col>
+                                                <Col md={6}>
+                                                    <Form.Group className="mb-3">
+                                                        <Form.Label>Security Answer *</Form.Label>
+                                                        <Form.Control type="text" name="securityAnswer" placeholder="Answer" value={formData.securityAnswer} onChange={handleChange} required />
                                                     </Form.Group>
                                                 </Col>
                                             </Row>

@@ -42,8 +42,15 @@ const bonusSchema = new mongoose.Schema({
     },
     status: {
         type: String,
-        enum: ['Pending', 'Approved', 'Rejected', 'Paid'],
+        enum: ['Pending', 'Recommended', 'Approved', 'Rejected', 'Paid'],
         default: 'Pending'
+    },
+    recommendedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+    },
+    recommendationDate: {
+        type: Date
     },
     rejectedReason: {
         type: String

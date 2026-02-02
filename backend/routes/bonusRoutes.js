@@ -104,7 +104,7 @@ router.get('/my-bonuses', protect, async (req, res) => {
 // @route   PUT /api/bonuses/:id/approve
 // @desc    Approve bonus
 // @access  Private (Admin/HR/SuperAdmin)
-router.put('/:id/approve', protect, authorize('Admin', 'HR', 'SuperAdmin'), async (req, res) => {
+router.put('/:id/approve', protect, authorize('Admin', 'SuperAdmin'), async (req, res) => {
     try {
         const bonus = await Bonus.findById(req.params.id);
 
@@ -112,6 +112,15 @@ router.put('/:id/approve', protect, authorize('Admin', 'HR', 'SuperAdmin'), asyn
             return res.status(404).json({
                 success: false,
                 message: 'Bonus not found'
+            });
+        }
+
+        // Limit Check
+        // Admin can approve up to 20,000. Above that requires Super Admin.
+        if (req.user.role === 'Admin' && bonus.amount > 20000) {
+            return res.status(403).json({
+                success: false,
+                message: 'Admin can only approve bonuses up to ₹20,000. Please escalate to Super Admin.'
             });
         }
 
